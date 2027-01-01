@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Sky, Sparkles } from '@react-three/drei';
+import { Environment, Lightformer, Sky, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 import confetti from 'canvas-confetti';
 import { useGameStore } from '../../../stores/gameStore';
@@ -14,9 +14,9 @@ import Vehicle from './Vehicle';
 import DrivingWorld, { CITY_COINS } from './DrivingWorld';
 
 const VEHICLES = [
-  { id: 'sports', label: 'Sports Car' },
-  { id: 'compact', label: 'City Compact' },
-  { id: 'offroad', label: 'Off-Road 4x4' },
+  { id: 'sports', label: 'Fatima Pink' },
+  { id: 'compact', label: 'Doom Emerald' },
+  { id: 'offroad', label: 'Latveria Silver' },
 ];
 
 function CoinBurst({ bursts }) {
@@ -79,7 +79,7 @@ function DrivingLoop({
       }
     }
 
-    if (collectedCoins.length >= 10 && Math.hypot(st.x - 0, st.z - -50) < 7.2) {
+    if (collectedCoins.length >= 10 && Math.hypot(st.x - 0, st.z - -44) < 6.0) {
       onFinish();
     }
   });
@@ -90,7 +90,7 @@ function DrivingLoop({
 export default function DrivingGame({ onExit }) {
   const { isPaused, setPaused, settings, selectedVehicle, setSelectedVehicle, completeGame } = useGameStore();
   const inputRef = useKeyboardControls();
-  const carStateRef = useRef({ x: 0, z: 42, yaw: 0, speed: 0 });
+  const carStateRef = useRef({ x: 0, z: 36, yaw: 0, speed: 0 });
 
   const [collectedCoins, setCollectedCoins] = useState([]);
   const [bursts, setBursts] = useState([]);
@@ -106,12 +106,12 @@ export default function DrivingGame({ onExit }) {
   }, [isPaused, completed]);
 
   const resetVehicle = useCallback(() => {
-    carStateRef.current = { x: 0, z: 42, yaw: 0, speed: 0 };
+    carStateRef.current = { x: 0, z: 36, yaw: 0, speed: 0 };
     soundEngine.playClick();
   }, []);
 
   const handleRestart = useCallback(() => {
-    carStateRef.current = { x: 0, z: 42, yaw: 0, speed: 0 };
+    carStateRef.current = { x: 0, z: 36, yaw: 0, speed: 0 };
     setCollectedCoins([]);
     setBursts([]);
     setCompleted(false);
@@ -208,19 +208,22 @@ export default function DrivingGame({ onExit }) {
         />
 
         <Suspense fallback={null}>
-          <Environment preset="sunset" />
+          <Environment resolution={64}>
+            <Lightformer form="rect" intensity={2} color="#FDE68A" scale={[10, 4, 1]} position={[0, 8, -10]} />
+            <Lightformer form="rect" intensity={1.5} color="#48FF91" scale={[8, 3, 1]} position={[-10, 4, 5]} rotation={[0, Math.PI / 2, 0]} />
+            <Lightformer form="rect" intensity={1.5} color="#38BDF8" scale={[8, 3, 1]} position={[10, 4, 5]} rotation={[0, -Math.PI / 2, 0]} />
+          </Environment>
+          <DrivingWorld collectedCoins={collectedCoins} />
+          <CoinBurst bursts={bursts} />
+          <Vehicle
+            vehicleType={selectedVehicle}
+            inputRef={inputRef}
+            carStateRef={carStateRef}
+            isPaused={isPaused}
+            isCompleted={completed}
+            onSpeedChange={setSpeedKmh}
+          />
         </Suspense>
-
-        <DrivingWorld collectedCoins={collectedCoins} />
-        <CoinBurst bursts={bursts} />
-        <Vehicle
-          vehicleType={selectedVehicle}
-          inputRef={inputRef}
-          carStateRef={carStateRef}
-          isPaused={isPaused}
-          isCompleted={completed}
-          onSpeedChange={setSpeedKmh}
-        />
         <DrivingLoop
           carStateRef={carStateRef}
           cameraMode={cameraMode}

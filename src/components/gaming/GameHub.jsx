@@ -1,6 +1,3 @@
-import { Suspense } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { Float, Sparkles as DreiSparkles } from '@react-three/drei';
 import { motion } from 'framer-motion';
 import { Play, Trophy, CheckCircle2, Shield, Car, Mountain, Flag, Blocks } from 'lucide-react';
 import { useGameStore } from '../../stores/gameStore';
@@ -69,96 +66,19 @@ const GAMES = [
   },
 ];
 
-function Portal3DPreview({ type }) {
+function PortalComicCover({ type, Icon, accent }) {
   return (
-    <Canvas camera={{ position: [0, 0.8, 3.2], fov: 45 }} dpr={[1, 1.5]}>
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[3, 4, 3]} intensity={1.5} />
-      <pointLight position={[-2, 1, 2]} color="#48FF91" intensity={2} />
-      <Float speed={2.3} rotationIntensity={0.5} floatIntensity={0.5}>
-        {type === 'commando' && (
-          <group>
-            <mesh position={[0, -0.5, 0]}>
-              <cylinderGeometry args={[1.35, 1.5, 0.35, 18]} />
-              <meshStandardMaterial color="#087A43" />
-            </mesh>
-            <mesh position={[-0.7, -0.1, -0.4]}>
-              <coneGeometry args={[0.35, 0.7, 7]} />
-              <meshStandardMaterial color="#48FF91" />
-            </mesh>
-            <mesh position={[0.3, -0.05, 0.2]}>
-              <capsuleGeometry args={[0.25, 0.5, 6, 10]} />
-              <meshStandardMaterial color="#BFC8CC" metalness={0.6} />
-            </mesh>
-            <mesh position={[0.3, 0.32, 0.2]}>
-              <boxGeometry args={[1.4, 0.05, 0.14]} />
-              <meshStandardMaterial color="#F6C84A" />
-            </mesh>
-          </group>
-        )}
-        {type === 'driving' && (
-          <group rotation={[0.1, -0.55, 0]}>
-            <mesh position={[0, -0.05, 0]}>
-              <boxGeometry args={[1.6, 0.32, 0.85]} />
-              <meshStandardMaterial color="#BFC8CC" metalness={0.8} roughness={0.2} />
-            </mesh>
-            <mesh position={[-0.08, 0.22, 0]}>
-              <boxGeometry args={[0.85, 0.28, 0.72]} />
-              <meshStandardMaterial color="#087A43" metalness={0.5} roughness={0.2} />
-            </mesh>
-            <mesh position={[0.68, 0.22, 0]}>
-              <boxGeometry args={[0.18, 0.06, 0.82]} />
-              <meshStandardMaterial color="#48FF91" />
-            </mesh>
-          </group>
-        )}
-        {type === 'obby' && (
-          <group>
-            <mesh position={[-0.6, -0.25, 0]}>
-              <boxGeometry args={[0.75, 0.26, 0.75]} />
-              <meshStandardMaterial color="#087A43" />
-            </mesh>
-            <mesh position={[0.5, 0.2, 0]}>
-              <boxGeometry args={[0.75, 0.26, 0.75]} />
-              <meshStandardMaterial color="#BFC8CC" />
-            </mesh>
-            <mesh position={[0.5, 0.7, 0]}>
-              <torusGeometry args={[0.38, 0.06, 10, 24]} />
-              <meshStandardMaterial color="#48FF91" emissive="#48FF91" emissiveIntensity={0.6} />
-            </mesh>
-          </group>
-        )}
-        {type === 'racing' && (
-          <group rotation={[0.25, 0.5, 0]}>
-            <mesh rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.9, 0.22, 10, 32]} />
-              <meshStandardMaterial color="#151A1D" />
-            </mesh>
-            <mesh position={[0, 0.15, 0.75]}>
-              <boxGeometry args={[0.75, 0.24, 0.45]} />
-              <meshStandardMaterial color="#48FF91" metalness={0.5} />
-            </mesh>
-          </group>
-        )}
-        {type === 'builder' && (
-          <group rotation={[0.3, 0.6, 0]}>
-            <mesh position={[-0.35, -0.25, 0]}>
-              <boxGeometry args={[0.55, 0.55, 0.55]} />
-              <meshStandardMaterial color="#087A43" />
-            </mesh>
-            <mesh position={[0.3, -0.25, 0]}>
-              <boxGeometry args={[0.55, 0.55, 0.55]} />
-              <meshStandardMaterial color="#BFC8CC" />
-            </mesh>
-            <mesh position={[0, 0.32, 0]}>
-              <boxGeometry args={[0.55, 0.55, 0.55]} />
-              <meshStandardMaterial color="#F6C84A" />
-            </mesh>
-          </group>
-        )}
-      </Float>
-      <DreiSparkles count={20} scale={3} size={2} color="#48FF91" />
-    </Canvas>
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#061B13] via-[#087A43]/30 to-[#151A1D]">
+      <div className="comic-halftone absolute inset-0 opacity-70" />
+      <div
+        className="flex h-20 w-20 items-center justify-center rounded-2xl border-3 border-[#080B0A] bg-[#151A1D] shadow-[5px_5px_0px_#080B0A] transition duration-300 group-hover:scale-110"
+      >
+        <Icon className="h-10 w-10" style={{ color: accent }} />
+      </div>
+      <span className="absolute bottom-2 right-2 bg-[#080B0A]/80 px-2 py-0.5 font-hud text-[10px] tracking-widest text-[#48FF91]">
+        {type.toUpperCase()} 3D
+      </span>
+    </div>
   );
 }
 
@@ -238,11 +158,9 @@ export default function GameHub() {
                     </span>
                   </div>
 
-                  {/* Live 3D Portal Preview */}
+                  {/* Comic Cover Preview */}
                   <div className="comic-panel relative h-44 w-full overflow-hidden bg-[#061B13]">
-                    <Suspense fallback={<div className="h-full w-full bg-[#061B13]" />}>
-                      <Portal3DPreview type={game.id} />
-                    </Suspense>
+                    <PortalComicCover type={game.id} Icon={Icon} accent={game.accent} />
 
                     <span className="comic-panel absolute left-2.5 top-2.5 inline-flex items-center gap-1 bg-[#151A1D] px-2.5 py-0.5 font-hud text-xs text-[#E8ECEE]">
                       <Icon className="h-3.5 w-3.5 text-[#48FF91]" />
