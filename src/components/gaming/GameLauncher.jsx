@@ -1,16 +1,31 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useGameStore } from '../../stores/gameStore';
 import LoadingScene from './LoadingScene';
 import WebGLErrorBoundary from './WebGLErrorBoundary';
 
-const CommandoGame = lazy(() => import('../games/commando/CommandoGame'));
-const DrivingGame = lazy(() => import('../games/driving/DrivingGame'));
-const ObbyGame = lazy(() => import('../games/obby/ObbyGame'));
-const RacingGame = lazy(() => import('../games/racing/RacingGame'));
-const BuilderGame = lazy(() => import('../games/builder/BuilderGame'));
+function lazyWithRetry(importer) {
+  return lazy(async () => {
+    let lastError;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        return await importer();
+      } catch (err) {
+        lastError = err;
+        await new Promise((r) => setTimeout(r, 350));
+      }
+    }
+    throw lastError;
+  });
+}
+
+const CommandoGame = lazyWithRetry(() => import('../games/commando/CommandoGame'));
+const DrivingGame = lazyWithRetry(() => import('../games/driving/DrivingGame'));
+const ObbyGame = lazyWithRetry(() => import('../games/obby/ObbyGame'));
+const RacingGame = lazyWithRetry(() => import('../games/racing/RacingGame'));
+const BuilderGame = lazyWithRetry(() => import('../games/builder/BuilderGame'));
 
 const TITLES = {
-  commando: 'FATIMA COMMANDO: OPERATION BIRTHDAY',
+  commando: 'FATIMA COMMANDO: OPERATION LATVERIA',
   driving: 'FATIMA CITY DRIVER',
   obby: 'FATIMA OBBY WORLD',
   racing: 'FATIMA KART RACING',
@@ -20,12 +35,17 @@ const TITLES = {
 export default function GameLauncher() {
   const activeGame = useGameStore((s) => s.activeGame);
   const exitGame = useGameStore((s) => s.exitGame);
+  const [retryKey, setRetryKey] = useState(0);
 
   if (!activeGame) return null;
 
   return (
-    <div className="fixed inset-0 z-50 h-screen w-screen overflow-hidden bg-[#090B1A] select-none">
-      <WebGLErrorBoundary onExit={exitGame}>
+    <div className="fixed inset-0 z-50 h-screen w-screen overflow-hidden bg-[#061B13] select-none">
+      <WebGLErrorBoundary
+        key={`${activeGame}-${retryKey}`}
+        onExit={exitGame}
+        onRetry={() => setRetryKey((k) => k + 1)}
+      >
         <Suspense fallback={<LoadingScene gameTitle={TITLES[activeGame] || '3D WORLD'} />}>
           {activeGame === 'commando' && <CommandoGame onExit={exitGame} />}
           {activeGame === 'driving' && <DrivingGame onExit={exitGame} />}
